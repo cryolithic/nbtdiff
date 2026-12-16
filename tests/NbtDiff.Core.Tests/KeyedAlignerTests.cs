@@ -25,6 +25,47 @@ public class KeyedAlignerTests
     private static IEnumerable<string> ChangedPaths(DiffNode d) =>
         d.Descendants().Where(n => n.Kind != DiffKind.Unchanged).Select(n => $"{n.Kind}:{n.Path}");
 
+    private static NbtCompound Stack(byte slot, int count, string id = "minecraft:cobblestone") => new()
+    {
+        new NbtByte("Slot", slot), new NbtString("id", id), new NbtInt("count", count),
+    };
+
+    private static NbtCompound Inventory(params NbtCompound[] stacks) => new("")
+    {
+        new NbtList("Inventory", stacks, NbtTagType.Compound),
+    };
+
+    [Fact]
+    public void SameItemInTwoSlots_OneMissing_ReportsTheSlotThatIsMissing()
+    {
+        var d = NbtDiffer.Diff(Inventory(Stack(0, 64), Stack(5, 32)), Inventory(Stack(5, 32)), Keyed);
+
+        var changed = Assert.Single(d.Children.Single().Children, c => c.HasChanges);
+        Assert.Equal(DiffKind.Removed, changed.Kind);
+        Assert.Equal("Inventory/[0]", changed.Path);
+    }
+
+    [Fact]
+    public void SameItemInTwoSlots_CopyingTheMissingStack_DoesNotDuplicateASlot()
+    {
+        var left = Inventory(Stack(0, 64), Stack(5, 32));
+        var right = Inventory(Stack(5, 32));
+        var d = NbtDiffer.Diff(left, right, Keyed);
+        var list = d.Children.Single();
+
+        NbtMerger.Copy([d, list, list.Children.Single(c => c.Right is null)], toRight: true);
+
+        Assert.Equal([0, 5], right.Get<NbtList>("Inventory")!.Cast<NbtCompound>().Select(s => (int)s.Get<NbtByte>("Slot")!.Value));
+        Assert.False(NbtDiffer.Diff(left, right, Keyed).HasChanges);
+    }
+
+    [Fact]
+    public void DifferentItemInTheSameSlot_IsAChangedStack()
+    {
+        var d = NbtDiffer.Diff(Inventory(Stack(0, 64)), Inventory(Stack(0, 64, "minecraft:dirt")), Keyed);
+        Assert.Equal(["ValueChanged:Inventory/[0]/id"], ChangedPaths(d));
+    }
+
     [Fact]
     public void Reordered_Entities_NoChangesKeyed_ChangesIndexed()
     {

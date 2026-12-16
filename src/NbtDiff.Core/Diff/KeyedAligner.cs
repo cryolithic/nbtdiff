@@ -16,9 +16,11 @@ public sealed class KeyedAligner : IListAligner
     /// <summary>
     /// Tried in order. Block entities have no UUID but do have <c>x</c>/<c>y</c>/<c>z</c>; that position is
     /// tried right after <c>UUID</c> (see <see cref="PositionKey"/>) so two chests are not paired by
-    /// their shared <c>id</c>. <c>Y</c> keys chunk sections.
+    /// their shared <c>id</c>. <c>Slot</c> also comes before <c>id</c>: an inventory can hold several stacks
+    /// of one item, and pairing those by occurrence lets a merge put two stacks in the same slot.
+    /// <c>Y</c> keys chunk sections.
     /// </summary>
-    public static readonly IReadOnlyList<string> DefaultKeyNames = ["UUID", PositionKey, "id", "Name", "Slot", "Y"];
+    public static readonly IReadOnlyList<string> DefaultKeyNames = ["UUID", PositionKey, "Slot", "id", "Name", "Y"];
     /// <summary>Pseudo key name: the compound's integer <c>x</c>, <c>y</c>, <c>z</c> children together.</summary>
     public const string PositionKey = "{x,y,z}";
     public static readonly KeyedAligner Default = new(DefaultKeyNames);
