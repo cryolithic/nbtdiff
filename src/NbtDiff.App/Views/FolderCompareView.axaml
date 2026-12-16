@@ -104,7 +104,7 @@
                     <CheckBox Content="Deep verify" IsChecked="{Binding DeepVerify}"
                               ToolTip.Tip="Parse files whose bytes differ, so recompression is not reported as a change" />
                     <CheckBox Content="Match list items by key" IsChecked="{Binding UseKeyedAligner}"
-                              ToolTip.Tip="Pair entities by UUID, block entities by position, items by id, so a reordered list is not a difference" />
+                              ToolTip.Tip="Pair entities by UUID, block entities by position, items by slot or id, so a reordered list is not a difference" />
                     <StackPanel Spacing="4">
                       <TextBlock Text="Ignore tags" />
                       <TextBox Text="{Binding IgnoredTagsText}"

@@ -98,7 +98,7 @@ Compare options (the button above the tree, which also shows the current setting
 - **Ignore tags** — tag paths that are not content. Default `LastUpdate, Level/LastUpdate`; add
   `InhabitedTime` if you want that ignored too.
 - **Match list items by key** (on by default) — pairs entities by UUID, block entities by position
-  and items by id, in the scan, the chunk grid and the tag view alike.
+  and items by slot (or by id when they have none), in the scan, the chunk grid and the tag view alike.
 - **Deep verify** — run pass 2. Off gives a faster, byte-only scan.
 
 ### Keyboard
